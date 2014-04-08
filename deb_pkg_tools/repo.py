@@ -91,7 +91,7 @@ def update_repository(directory, release_fields={}, gpg_key=None):
         # Generate the `Release' file.
         logger.debug("Generating file: %s", format_path(os.path.join(directory, 'Release')))
         options = []
-        for name, value in release_fields.iteritems():
+        for name, value in release_fields.items():
             name = 'APT::FTPArchive::Release::%s' % name.capitalize()
             options.append('-o %s' % pipes.quote('%s=%s' % (name, value)))
         command = "rm -f Release && LANG= apt-ftparchive {options} release . > Release.tmp && mv Release.tmp Release"

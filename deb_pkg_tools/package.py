@@ -21,7 +21,10 @@ import pipes
 import random
 import re
 import shutil
-import StringIO
+try:
+    import StringIO
+except ImportError:
+    from io import StringIO
 import tempfile
 
 # External dependencies.
@@ -98,7 +101,7 @@ def inspect_package(archive):
      '/usr/lib/python2.7/uuid.py': ArchiveEntry(permissions='-rw-r--r--', owner='root', group='root', size=21095, modified='2013-09-26 22:28'),
      ...}
     """
-    metadata = Deb822(StringIO.StringIO(execute('dpkg-deb', '-f', archive, logger=logger, capture=True)))
+    metadata = Deb822(StringIO(execute('dpkg-deb', '-f', archive, logger=logger, capture=True)))
     contents = {}
     for line in execute('dpkg-deb', '-c', archive, logger=logger, capture=True).splitlines():
         # Example output of dpkg-deb -c archive.deb:
