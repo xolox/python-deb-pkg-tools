@@ -11,6 +11,21 @@ to `semantic versioning`_.
 .. _Keep a Changelog: http://keepachangelog.com/
 .. _semantic versioning: http://semver.org/
 
+`Release 8.4`_ (2021-03-09)
+---------------------------
+
+Enhance :func:`deb_pkg_tools.package.update_conffiles()` with exclude support:
+If an entry in the ``DEBIAN/conffiles`` starts with an exclamation mark
+(optionally followed by whitespace) that entry will be omitted from the final
+file.
+
+Rationale: In general I like the automatic ``DEBIAN/conffiles`` updating but
+I've encountered circumstances_ in which it is really inconvenient not being
+able to exclude one or two specific files.
+
+.. _Release 8.4: https://github.com/xolox/python-deb-pkg-tools/compare/8.3...8.4
+.. _circumstances: https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=363524#17
+
 `Release 8.3`_ (2020-05-11)
 ---------------------------
 
