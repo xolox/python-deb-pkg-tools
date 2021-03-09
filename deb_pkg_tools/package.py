@@ -1,7 +1,7 @@
 # Debian packaging tools: Package manipulation.
 #
 # Author: Peter Odding <peter@peterodding.com>
-# Last Change: May 11, 2020
+# Last Change: March 9, 2021
 # URL: https://github.com/xolox/python-deb-pkg-tools
 
 """Functions to build and inspect Debian binary package archives (``*.deb`` files)."""
@@ -1195,8 +1195,13 @@ def update_conffiles(directory):
     Given a directory tree suitable for packaging with ``dpkg-deb --build``
     this function updates the entries in the ``DEBIAN/conffiles`` file. This
     function is used by :func:`build_package()`.
+
+    In deb-pkg-tools release 8.4 support for excludes was added: If an entry in
+    the ``DEBIAN/conffiles`` starts with an exclamation mark (optionally
+    followed by whitespace) that entry will be omitted from the final file.
     """
     conffiles = set()
+    excludes = set()
     conffiles_file = os.path.join(directory, 'DEBIAN', 'conffiles')
     # Read the existing DEBIAN/conffiles entries (if any).
     if os.path.isfile(conffiles_file):
@@ -1204,24 +1209,36 @@ def update_conffiles(directory):
         with open(conffiles_file) as handle:
             for line in handle:
                 filename = line.strip()
-                pathname = os.path.join(directory, filename.lstrip('/'))
-                # Validate existing entries.
-                if os.path.isfile(pathname):
-                    conffiles.add(filename)
+                if filename.startswith("!"):
+                    # Enable callers to opt-in to the general logic provided by
+                    # update_conffiles() while excluding specific files located
+                    # in the /etc directory of the package being built.
+                    filename = filename.lstrip("!").strip()
+                    excludes.add(filename)
                 else:
-                    logger.warning("Stripping invalid entry: %s", filename)
+                    pathname = os.path.join(directory, filename.lstrip('/'))
+                    # Validate existing entries.
+                    if os.path.isfile(pathname):
+                        conffiles.add(filename)
+                    else:
+                        logger.warning("Stripping invalid entry: %s", filename)
         os.unlink(conffiles_file)
-    # Make sure all regular files in /etc/ are marked as configuration files.
+    # Make sure all regular files in /etc/ are marked as configuration files
+    # (except for explicitly excluded files of course).
     for root, dirs, files in os.walk(os.path.join(directory, 'etc')):
         for filename in files:
             pathname = os.path.join(root, filename)
             if os.path.isfile(pathname) and not os.path.islink(pathname):
                 relpath = '/' + os.path.relpath(pathname, directory)
-                if relpath not in conffiles:
+                if relpath not in conffiles and relpath not in excludes:
                     logger.debug("Marking configuration file: %s", relpath)
                     conffiles.add(relpath)
-    # Update DEBIAN/conffiles.
-    if conffiles:
+    # Update DEBIAN/conffiles. Before deb-pkg-tools 8.4 the file would only be
+    # written to when we had something to write, however with the introduction
+    # of exclusion logic that is custom to deb-pkg-tools, we now need to make
+    # sure we don't leave any excludes behind in DEBIAN/conffiles (because
+    # dpkg-deb would not know what to do with such entries).
+    if conffiles or excludes:
         with open(conffiles_file, 'w') as handle:
             for filename in sorted(conffiles):
                 handle.write("%s\n" % filename)

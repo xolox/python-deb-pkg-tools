@@ -1,7 +1,7 @@
 # Debian packaging tools: Automated tests.
 #
 # Author: Peter Odding <peter@peterodding.com>
-# Last Change: May 11, 2020
+# Last Change: March 9, 2021
 # URL: https://github.com/xolox/python-deb-pkg-tools
 
 """Test suite for the `deb-pkg-tools` package."""
@@ -684,6 +684,20 @@ class DebPkgToolsTestCase(TestCase):
                 TEST_PACKAGE_FIELDS.dump(handle)
             touch(os.path.join(build_directory, 'etc', 'not-a-conffile'))
             package_archive = build_package(build_directory, repository, update_conffiles=False)
+            assert get_conffiles(package_archive) == []
+
+    def test_update_conffiles_exclude(self):
+        """Test ``build_package(update_conffiles=True)`` with an exclude."""
+        with Context() as finalizers:
+            repository = finalizers.mkdtemp()
+            build_directory = finalizers.mkdtemp()
+            os.mkdir(os.path.join(build_directory, 'DEBIAN'))
+            with open(os.path.join(build_directory, 'DEBIAN', 'control'), 'wb') as handle:
+                TEST_PACKAGE_FIELDS.dump(handle)
+            with open(os.path.join(build_directory, 'DEBIAN', 'conffiles'), 'w') as handle:
+                handle.write("! /etc/not-a-conffile\n")
+            touch(os.path.join(build_directory, 'etc', 'not-a-conffile'))
+            package_archive = build_package(build_directory, repository, update_conffiles=True)
             assert get_conffiles(package_archive) == []
 
     def test_command_line_interface(self):
