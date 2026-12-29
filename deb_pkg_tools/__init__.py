@@ -1,7 +1,7 @@
 # Debian packaging tools.
 #
 # Author: Peter Odding <peter@peterodding.com>
-# Last Change: March 9, 2021
+# Last Change: December 29, 2026
 # URL: https://github.com/xolox/python-deb-pkg-tools
 
 """
@@ -13,7 +13,7 @@ the `deb-pkg-tools` package.
 """
 
 # Semi-standard module versioning.
-__version__ = '8.4'
+__version__ = '8.5'
 
 debian_package_dependencies = (
     'apt',        # apt-get

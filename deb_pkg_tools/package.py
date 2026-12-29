@@ -1,7 +1,7 @@
 # Debian packaging tools: Package manipulation.
 #
 # Author: Peter Odding <peter@peterodding.com>
-# Last Change: March 9, 2021
+# Last Change: December 29, 2026
 # URL: https://github.com/xolox/python-deb-pkg-tools
 
 """Functions to build and inspect Debian binary package archives (``*.deb`` files)."""
@@ -13,14 +13,13 @@ import fnmatch
 import logging
 import os
 import os.path
-import pipes
 import random
 import re
 import shutil
 import tempfile
 
 # External dependencies.
-from executor import CommandNotFound, ExternalCommandFailed, execute
+from executor import CommandNotFound, ExternalCommandFailed, execute, quote
 from humanfriendly import coerce_boolean, format_path, Timer
 from humanfriendly.text import concatenate, pluralize
 from humanfriendly.terminal.spinners import Spinner
@@ -1026,8 +1025,8 @@ def copy_package_files(from_directory, to_directory, hard_links=True):
                     os.unlink(test_file)
     # I know this looks really funky, but this is a valid use of shell escaping
     # and globbing (obviously I tested it ;-).
-    command.append('%s/*' % pipes.quote(from_directory))
-    command.append(pipes.quote(to_directory))
+    command.append('%s/*' % quote(from_directory))
+    command.append(quote(to_directory))
     execute(' '.join(command), logger=logger)
 
 

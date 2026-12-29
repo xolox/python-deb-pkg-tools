@@ -1,7 +1,7 @@
 # Debian packaging tools: Trivial repository management.
 #
 # Author: Peter Odding <peter@peterodding.com>
-# Last Change: April 18, 2020
+# Last Change: December 29, 2026
 # URL: https://github.com/xolox/python-deb-pkg-tools
 
 """
@@ -35,13 +35,12 @@ import hashlib
 import logging
 import os
 import os.path
-import pipes
 import re
 import shutil
 import tempfile
 
 # External dependencies.
-from executor import execute, ExternalCommandFailed
+from executor import ExternalCommandFailed, execute, quote
 from humanfriendly import coerce_boolean, format_path, Timer
 from humanfriendly.decorators import cached
 from humanfriendly.text import concatenate
@@ -298,7 +297,7 @@ def update_repository(directory, release_fields={}, gpg_key=None, cache=None):
             options = []
             for name, value in release_fields.items():
                 name = 'APT::FTPArchive::Release::%s' % name.capitalize()
-                options.append('-o %s' % pipes.quote('%s=%s' % (name, value)))
+                options.append('-o %s' % quote('%s=%s' % (name, value)))
             command = "LANG= apt-ftparchive %s release ." % ' '.join(options)
             release_listing = execute(command, capture=True, directory=temporary_directory, logger=logger)
             with open(os.path.join(temporary_directory, 'Release'), 'w') as handle:
@@ -368,8 +367,8 @@ def activate_repository(directory, gpg_key=None):
     sources_entry.append('file://%s' % directory)
     sources_entry.append('./')
     command = "echo {text} > {file}"
-    execute(command.format(text=pipes.quote(' '.join(sources_entry)),
-                           file=pipes.quote(sources_file)),
+    execute(command.format(text=quote(' '.join(sources_entry)),
+                           file=quote(sources_file)),
             sudo=ALLOW_SUDO, logger=logger)
     # Make apt-get accept the repository signing key?
     gpg_key = gpg_key or select_gpg_key(directory)

@@ -11,6 +11,20 @@ to `semantic versioning`_.
 .. _Keep a Changelog: http://keepachangelog.com/
 .. _semantic versioning: http://semver.org/
 
+`Release 8.5`_ (2026-12-29)
+---------------------------
+
+**Python 3.13 compatibility:** Bug fix release to replace :func:`pipes.quote()`
+with :func:`shlex.quote()` based on a conditional import:
+
+- The :func:`shlex.quote()` functionality is available starting from Python 3.3.
+- The :func:`pipes.quote()` functionality was never documented, and has been
+  removed in Python 3.13.
+
+I've also updated the :pypi:`tox` configuration to use Python versions.
+
+.. _Release 8.5: https://github.com/xolox/python-deb-pkg-tools/compare/8.4...8.5
+
 `Release 8.4`_ (2021-03-09)
 ---------------------------
 

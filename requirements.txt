@@ -1,7 +1,7 @@
 # The installation requirements of deb-pkg-tools.
 
-coloredlogs >= 14.0
-executor >= 22.0
-humanfriendly >= 8.2
+coloredlogs >= 15.0.2
+executor >= 23.3
+humanfriendly >= 10.1
 property-manager >= 3.0
 six >= 1.10.0
